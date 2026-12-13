@@ -1,0 +1,8 @@
+# Deliberately pinned, Python 3.12 compatible dependency set for Day 2.
+httpx==0.28.1
+pyarrow==20.0.0
+duckdb==1.4.2
+tzdata==2025.2
+pytz==2025.2
+filelock==3.20.0
+prometheus-client==0.23.1

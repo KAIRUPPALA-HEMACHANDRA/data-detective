@@ -1,0 +1,19 @@
+.venv/
+__pycache__/
+.pytest_cache/
+*.py[cod]
+.env
+.env.*
+!.env.m5.example
+*.log
+*.bak
+*.m5-backup
+*.m6-backup
+*.partial
+*.zip
+# Keep the directory; do not commit raw API payloads or local databases.
+data/*
+!data/.gitkeep
+# Local configuration and secrets
+*.secret
+*credentials*.json

@@ -1,0 +1,2 @@
+# 00:30 UTC every day (06:00 IST); container timezone is UTC.
+30 0 * * * /usr/local/bin/python -m pipeline.schedule --once

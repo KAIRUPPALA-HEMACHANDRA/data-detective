@@ -1,0 +1,96 @@
+name: Data Detective - CI and GHCR
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+# PRs run read-only. Only the publish job gets permission to publish packages.
+permissions:
+  contents: read
+
+concurrency:
+  group: data-detective-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Python 3.12 tests and proposal validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out source (no persistent credential)
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Install Python 3.12
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - name: Install pinned dependencies
+        run: |
+          python -m pip install -r requirements-dev.txt
+          python -m pip check
+      - name: Validate reviewed repair proposals
+        run: python -m scripts.validate_approved_repairs
+      - name: Run offline regression suite
+        env:
+          DD_HEALING: 'off'
+          DD_AI_PROVIDER: 'off'
+          DD_PUSHGATEWAY_URL: ''
+        run: python -m pytest -q
+      - name: Check Docker Compose syntax
+        run: docker compose config --quiet
+
+  publish:
+    name: Publish vetted Docker image to GHCR
+    needs: test
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Check out source (no persistent credential)
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Resolve lowercase image name and safe tags
+        id: image
+        shell: bash
+        run: |
+          set -euo pipefail
+          image="ghcr.io/${GITHUB_REPOSITORY,,}"
+          echo "name=$image" >> "$GITHUB_OUTPUT"
+          echo "sha_tag=sha-${GITHUB_SHA:0:12}" >> "$GITHUB_OUTPUT"
+          if [[ "$GITHUB_REF" == refs/heads/main ]]; then
+            echo "release_tag=latest" >> "$GITHUB_OUTPUT"
+          elif [[ "$GITHUB_REF_TYPE" == "tag" && "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "release_tag=$GITHUB_REF_NAME" >> "$GITHUB_OUTPUT"
+          else
+            echo "release_tag=manual-${GITHUB_SHA:0:12}" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Set up Buildx
+        uses: docker/setup-buildx-action@v4
+      - name: Log in to GHCR using GitHub's short-lived token
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build and publish Docker image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: ./Dockerfile
+          push: true
+          tags: |
+            ${{ steps.image.outputs.name }}:${{ steps.image.outputs.sha_tag }}
+            ${{ steps.image.outputs.name }}:${{ steps.image.outputs.release_tag }}
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}

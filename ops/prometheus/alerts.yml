@@ -1,0 +1,53 @@
+groups:
+  - name: data-detective
+    rules:
+      - alert: DDPipelineLastRunFailed
+        expr: dd_pipeline_last_run_failed == 1
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Data Detective ETL most recently failed"
+          description: "Investigate pipeline audit logs and quarantine files."
+      - alert: DDPipelineMissedRun
+        expr: (time() - dd_pipeline_last_success_timestamp_seconds) > 97200
+        for: 10m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Data Detective has no successful ingestion for over 27 hours"
+      - alert: DDPipelineTelemetryMissing
+        expr: absent(dd_pipeline_last_run_timestamp_seconds)
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "No Data Detective run metrics have reached Pushgateway"
+      - alert: DDPipelineDriftDetected
+        expr: dd_pipeline_last_run_drift_events > 0
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Schema drift detected in latest Data Detective run"
+      - alert: DDPipelineQuarantined
+        expr: dd_pipeline_last_run_quarantined == 1
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Data Detective quarantined a failed run's raw payload"
+      - alert: DDPipelineAIRepair
+        expr: dd_pipeline_last_run_ai_healed == 1
+        for: 1m
+        labels:
+          severity: info
+        annotations:
+          summary: "Data Detective successfully validated and applied a repair"
+      - alert: DDPushgatewayDown
+        expr: up{job="pushgateway"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Pushgateway is unavailable to Prometheus"

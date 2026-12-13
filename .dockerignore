@@ -1,0 +1,15 @@
+.venv
+.git
+.github
+.pytest_cache
+__pycache__
+data
+.env
+.env.*
+*.duckdb
+*.parquet
+*.pyc
+*.bak
+*.zip
+*.m5-backup
+*.m6-backup
