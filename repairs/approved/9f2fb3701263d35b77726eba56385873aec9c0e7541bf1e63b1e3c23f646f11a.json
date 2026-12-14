@@ -1,0 +1,15 @@
+{
+  "format_version": 1,
+  "patch": {
+    "mappings": [
+      {
+        "source": "hourly.t_air",
+        "target": "temperature_2m"
+      }
+    ],
+    "numeric_casts": [],
+    "unit_conversions": []
+  },
+  "schema_fingerprint": "9f2fb3701263d35b77726eba56385873aec9c0e7541bf1e63b1e3c23f646f11a",
+  "validated_ai_run_id": "f5eacf76ccd0400bac9e237e86eb281d"
+}
