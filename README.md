@@ -1,6 +1,6 @@
-# Data Detective — Autonomous Weather Data Pipeline
+﻿# Data Detective — Autonomous Weather Data Pipeline
 
-![Python](https://img.shields.io/badge/Python-3.12-3776AB) ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED) ![CI](https://img.shields.io/badge/CI-GitHub%20Actions-2088FF) ![Status](https://img.shields.io/badge/Status-Milestone%206%20integration-orange)
+![Python](https://img.shields.io/badge/Python-3.12-3776AB) ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED) ![CI](https://img.shields.io/badge/CI-GitHub%20Actions-2088FF) ![Status](https://img.shields.io/badge/Status-v1%20release%20candidate-orange)
 
 **Data Detective** is a self-healing, independently validated weather-data engineering pipeline built with Python, DuckDB, Parquet, Docker, a local Ollama LLM, Prometheus, Grafana, Alertmanager and Telegram.
 
@@ -49,8 +49,8 @@ GitHub Actions: offline Python tests and reviewed repair rules; GHCR image after
 | M3 — Local AI-healing | Passed locally with real Ollama Qwen 2.5 Coder 3B |
 | M4 — Scheduling and catch-up | Passed: Docker, clock/catch-up, restart, cron-triggered run |
 | M5 — Observability and Telegram | Passed: Grafana populated, alerts firing/resolved, messages delivered |
-| M6 — CI/CD, GHCR, reviewed AI repair PRs | **Upgrade candidate**; local tests and GitHub Actions integration pending |
-| M7 — Final integrated release | Pending |
+| M6 — CI/CD, GHCR, reviewed AI repair PRs | Verified: GitHub CI, GHCR publishing, reviewed AI repair PR and approved mapping reuse |
+| M7 — Final integrated release | Local integration verified; final Linux CI and release publication pending |
 
 ## Requirements
 
@@ -119,4 +119,30 @@ See **[MILESTONE6.md](MILESTONE6.md)** for GitHub repository setup, workflow per
 
 ## Limitations and roadmap
 
-On a laptop, scheduled jobs run only while Docker Desktop and the laptop are running. Longer recovery, reproducible deployment, secure secret/backup lifecycle, incident drills, final performance/chaos tests and project release signoff remain part of Milestone 7. The broader project scope has not been reduced.
+On a laptop, scheduled jobs run only while Docker Desktop and the laptop are running. Local recovery, verified backup and restore, chaos rehearsals and hardened Docker operation have been demonstrated. Final release publication remains subject to CI and release acceptance checks. The broader project scope has not been reduced.
+
+
+## Reliability and operational documentation
+
+- [Milestone 7 implementation](MILESTONE7.md)
+- [Operations and incident response runbook](docs/OPERATIONS_RUNBOOK.md)
+- [v1.0.0 release checklist](docs/V1_RELEASE_CHECKLIST.md)
+
+### Verified integration results
+
+- Windows regression suite: 82 passed, 1 privilege-dependent symlink test skipped.
+- Six isolated chaos engineering scenarios passed.
+- Operational data backup and restoration verified.
+- Live release preflight: 15 checks passed.
+- Live API catch-up: 504 rows processed, increasing unique Gold records from 144 to 576.
+- Hardened Docker deployment and scheduler startup verified.
+- Telegram failure and recovery notifications delivered.
+- Human-reviewed AI repair mapping successfully reused at runtime.
+
+### Operational limitations
+
+This is a local, single-host, production-style engineering project, not a
+high-availability cloud deployment. Scheduling requires a running host and
+Docker Desktop. AI repair PR submission requires explicit operator action.
+Local backup archives are integrity-verified but not encrypted.
+
