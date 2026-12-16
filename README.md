@@ -1,4 +1,4 @@
-﻿# Data Detective — Autonomous Weather Data Pipeline
+# Data Detective — Autonomous Weather Data Pipeline
 
 ![Python](https://img.shields.io/badge/Python-3.12-3776AB) ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED) ![CI](https://img.shields.io/badge/CI-GitHub%20Actions-2088FF) ![Status](https://img.shields.io/badge/Status-v1%20release%20candidate-orange)
 
@@ -145,4 +145,3 @@ This is a local, single-host, production-style engineering project, not a
 high-availability cloud deployment. Scheduling requires a running host and
 Docker Desktop. AI repair PR submission requires explicit operator action.
 Local backup archives are integrity-verified but not encrypted.
-
