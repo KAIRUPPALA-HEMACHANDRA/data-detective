@@ -16,7 +16,7 @@ The weather feed is a concrete example; the architectural focus is **data qualit
 
 ## Architecture
 
-~~~mermaid
+```mermaid
 flowchart TD
     A[Open-Meteo API or offline fixture] --> B[Bronze: original JSON]
     B --> C{Schema drift?}
@@ -35,7 +35,7 @@ flowchart TD
     M --> N[Telegram notifier]
     S[Supercronic + catch-up + file lock] -.-> A
     CI[GitHub Actions + tests + GHCR] -.-> S
-~~~
+```
 
 The AI does **not** execute generated source code. Proposals are constrained JSON operations (field mappings, numeric casts, and supported unit conversion), subject to independent contract and historical-overlap checks. A reusable reviewed mapping is tied to the exact source schema fingerprint.
 
@@ -72,7 +72,7 @@ These are **historical release-verification results**, not live service-health r
 
 **Requirements:** Git, Python 3.12, and internet access for installing Python dependencies. You do **not** need Docker, Ollama, an API key, or Telegram to run the offline fixture.
 
-~~~powershell
+```powershell
 git clone https://github.com/KAIRUPPALA-HEMACHANDRA/data-detective.git
 Set-Location .\data-detective
 
@@ -80,29 +80,51 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
 .\.venv\Scripts\python.exe -m pytest -q
 .\.venv\Scripts\python.exe -m scripts.validate_approved_repairs
-~~~
+```
 
 Run an **isolated fixture ingestion**, without touching any existing operational database:
 
-~~~powershell
-$env:DATA_DETECTIVE_DATA_DIR = "data/public-demo"
-.\.venv\Scripts\python.exe -m pipeline.run --fixture tests/fixtures/normal.json
-.\.venv\Scripts\python.exe -m pipeline.inspect
-Remove-Item Env:\DATA_DETECTIVE_DATA_DIR
-~~~
+```powershell
+$demoSettings = @{
+    DATA_DETECTIVE_DATA_DIR = "data/public-demo-$([guid]::NewGuid().ToString('N'))"
+    DD_HEALING = "off"
+    DD_AI_PROVIDER = "off"
+    DD_PUSHGATEWAY_URL = ""
+}
+$previousSettings = @{}
+foreach ($name in $demoSettings.Keys) {
+    $previousSettings[$name] = [Environment]::GetEnvironmentVariable($name, "Process")
+}
+try {
+    foreach ($name in $demoSettings.Keys) {
+        [Environment]::SetEnvironmentVariable($name, $demoSettings[$name], "Process")
+    }
+    .\.venv\Scripts\python.exe -m pipeline.run --fixture tests/fixtures/normal.json
+    if ($LASTEXITCODE -ne 0) { throw "Offline ingestion failed." }
+    .\.venv\Scripts\python.exe -m pipeline.inspect
+    if ($LASTEXITCODE -ne 0) { throw "Database inspection failed." }
+}
+finally {
+    foreach ($name in $previousSettings.Keys) {
+        [Environment]::SetEnvironmentVariable($name, $previousSettings[$name], "Process")
+    }
+}
+```
 
-Expected: a successful JSON result with a run ID, processed row count, and raw/Parquet/database paths. You can rerun the same fixture to explore Gold idempotency; per-run Bronze/Silver files and audit rows will still accumulate.
+Expected: a successful JSON result with a run ID, processed row count, and raw/Parquet/database paths. Each execution of this block creates a new demo directory and restores the previous environment settings afterward. To explore Gold idempotency, run the ingestion command twice inside the same `try` block; per-run Bronze/Silver files and audit rows will still accumulate.
 
 ### Optional: Docker monitoring
 
 For local Docker monitoring, install Docker Desktop (WSL 2 recommended on Windows) and review the [operations runbook](docs/OPERATIONS_RUNBOOK.md). Create **.env locally** from **.env.m5.example**; configure a strong Grafana password and optional Telegram details. Never commit or share your real .env.
 
-~~~powershell
-Copy-Item .env.m5.example .env
+```powershell
+if (-not (Test-Path .env)) {
+    Copy-Item .env.m5.example .env
+}
 # Edit .env locally; set GF_ADMIN_PASSWORD before starting Grafana.
 docker compose --profile monitoring config --quiet
 docker compose --profile monitoring up -d pushgateway prometheus notifier alertmanager grafana
-~~~
+```
 
 Local interfaces (bound to 127.0.0.1 in the supplied Compose file):
 
@@ -116,6 +138,10 @@ Local interfaces (bound to 127.0.0.1 in the supplied Compose file):
 **Avoid exploratory default Docker Compose startup:** the ETL service can run against the main mounted data directory. The scheduler also attempts ingestion at startup. Use explicitly selected services and isolated data for demonstrations.
 
 Ollama inference is optional. The verified local model was **qwen2.5-coder:3b**; CI runs offline using test doubles, not the user's local LLM.
+
+## Documentation
+
+Start with the [documentation guide](docs/README.md) for architecture, setup, operations, release evidence, and the distinction between current guidance and historical milestone notes.
 
 ## Repository map
 
@@ -140,7 +166,7 @@ Container image reference: **ghcr.io/kairuppala-hemachandra/data-detective:v1.0.
 ## Important limits and responsible use
 
 - This system runs on a **single host**; schedules do not run while the host or Docker Desktop is off.
-- Catch-up through the configured Open-Meteo Forecast API is **bounded to 92 past days**; older gaps need an explicit backfill strategy.
+- The scheduler enforces a **92-day catch-up cap** in code; older gaps need an explicit backfill strategy.
 - Local snapshots use integrity checks but are **not encrypted or off-site backups**. Docker monitoring named volumes are not included.
 - AI repairs are **bounded and conservative**, not guaranteed to fix any schema. Draft repair PR submission and merging require explicit human action.
 - The default Open-Meteo free offering and the selected AI model may restrict commercial use. Review current provider and model terms before redistribution or commercial deployment.
