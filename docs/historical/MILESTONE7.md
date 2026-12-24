@@ -108,19 +108,19 @@ GHCR image before tagging v1.0.0. A `v1.0.0` tag triggers the existing GitHub
 Actions publication workflow. A GitHub Release can then be created with honest
 release notes and limitations. Commands are in `docs/V1_RELEASE_CHECKLIST.md`.
 
-## Final acceptance criteria
+## Final acceptance criteria (all verified at v1.0.0 release)
 
-- [ ] M6 AI mapping PR merged after human review, fresh run uses approved rule.
-- [ ] All M7 unit/integration tests pass on Windows and GitHub Actions.
-- [ ] Isolated chaos rehearsal reports 6 PASS results (no network or main DB changes).
-- [ ] Real data backup VERIFIED and restoration into a new folder passes preflight.
-- [ ] Scheduler refuses overlapping writes, and restart/catchup tests still pass.
-- [ ] Full Prometheus→Alertmanager→Telegram FIRING/RESOLVED path still works.
-- [ ] Live API success, logged failure/recovery and isolation confirmed as appropriate.
-- [ ] Docker Compose configuration and optional hardening override validated.
-- [ ] No credentials, local data or databases in the Git repository, image build context or PR.
-- [ ] Final README, architecture, operating runbook, release notes and limitations reviewed.
-- [ ] M7 PR merged, CI/GHCR green; `v1.0.0` tagged only after acceptance.
+- [x] M6 AI mapping PR merged after human review, fresh run uses approved rule.
+- [x] All M7 unit/integration tests pass on Windows and GitHub Actions (Linux CI: 83 passed; Windows: 82 passed, 1 skipped).
+- [x] Isolated chaos rehearsal reports 6 PASS results (no network or main DB changes).
+- [x] Real data backup VERIFIED and restoration into a new folder passes preflight.
+- [x] Scheduler refuses overlapping writes, and restart/catchup tests still pass.
+- [x] Full Prometheus→Alertmanager→Telegram FIRING/RESOLVED path still works.
+- [x] Live API success, logged failure/recovery and isolation confirmed as appropriate.
+- [x] Docker Compose configuration and optional hardening override validated.
+- [x] No credentials, local data or databases in the Git repository, image build context or PR.
+- [x] Final README, architecture, operating runbook, release notes and limitations reviewed.
+- [x] M7 PR merged, CI/GHCR green; `v1.0.0` tagged only after acceptance (release: 2026-12-17).
 
 ## Deliberate limits
 
