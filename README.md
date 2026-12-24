@@ -82,31 +82,33 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m scripts.validate_approved_repairs
 ```
 
-Run an **isolated fixture ingestion**, without touching any existing operational database:
+Run an **isolated fixture ingestion**, without touching any existing operational database. Paste the entire block together:
 
 ```powershell
-$demoSettings = @{
-    DATA_DETECTIVE_DATA_DIR = "data/public-demo-$([guid]::NewGuid().ToString('N'))"
-    DD_HEALING = "off"
-    DD_AI_PROVIDER = "off"
-    DD_PUSHGATEWAY_URL = ""
-}
-$previousSettings = @{}
-foreach ($name in $demoSettings.Keys) {
-    $previousSettings[$name] = [Environment]::GetEnvironmentVariable($name, "Process")
-}
-try {
-    foreach ($name in $demoSettings.Keys) {
-        [Environment]::SetEnvironmentVariable($name, $demoSettings[$name], "Process")
+& {
+    $demoSettings = @{
+        DATA_DETECTIVE_DATA_DIR = "data/public-demo-$([guid]::NewGuid().ToString('N'))"
+        DD_HEALING = "off"
+        DD_AI_PROVIDER = "off"
+        DD_PUSHGATEWAY_URL = ""
     }
-    .\.venv\Scripts\python.exe -m pipeline.run --fixture tests/fixtures/normal.json
-    if ($LASTEXITCODE -ne 0) { throw "Offline ingestion failed." }
-    .\.venv\Scripts\python.exe -m pipeline.inspect
-    if ($LASTEXITCODE -ne 0) { throw "Database inspection failed." }
-}
-finally {
-    foreach ($name in $previousSettings.Keys) {
-        [Environment]::SetEnvironmentVariable($name, $previousSettings[$name], "Process")
+    $previousSettings = @{}
+    foreach ($name in $demoSettings.Keys) {
+        $previousSettings[$name] = [Environment]::GetEnvironmentVariable($name, "Process")
+    }
+    try {
+        foreach ($name in $demoSettings.Keys) {
+            [Environment]::SetEnvironmentVariable($name, $demoSettings[$name], "Process")
+        }
+        .\.venv\Scripts\python.exe -m pipeline.run --fixture tests/fixtures/normal.json
+        if ($LASTEXITCODE -ne 0) { throw "Offline ingestion failed." }
+        .\.venv\Scripts\python.exe -m pipeline.inspect
+        if ($LASTEXITCODE -ne 0) { throw "Database inspection failed." }
+    }
+    finally {
+        foreach ($name in $previousSettings.Keys) {
+            [Environment]::SetEnvironmentVariable($name, $previousSettings[$name], "Process")
+        }
     }
 }
 ```
@@ -175,6 +177,6 @@ Container image reference: **ghcr.io/kairuppala-hemachandra/data-detective:v1.0.
 
 ## Project status
 
-**v1.0.0 released and tested.** Publication readiness, further supply-chain scans, and optional post-release improvements are tracked separately from the completed v1 engineering scope.
+**v1.0.0 is released, and the source repository is public.** The [publication verification record](docs/PUBLIC_READINESS_CHECKLIST.md) records the completed credential checks and unresolved dependency findings. Further security maintenance is separate from the completed v1 engineering scope.
 
 Maintained by [KAIRUPPALA-HEMACHANDRA](https://github.com/KAIRUPPALA-HEMACHANDRA).

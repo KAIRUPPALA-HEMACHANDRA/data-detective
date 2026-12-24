@@ -12,7 +12,7 @@ Start with the [project README](../README.md). It describes v1.0.0, the system a
 | Inspect released code and CI evidence | [v1.0.0 release](https://github.com/KAIRUPPALA-HEMACHANDRA/data-detective/releases/tag/v1.0.0) and [Actions](https://github.com/KAIRUPPALA-HEMACHANDRA/data-detective/actions) | Historical evidence; successful CI is not a reading of today's laptop health |
 | Understand reviewed repair promotion | [Milestone 6](../MILESTONE6.md) | Implementation background; submitting or merging a repair is an explicit operator action |
 | Understand recovery and failure tests | [Milestone 7](../MILESTONE7.md) | Implementation background and isolated operational rehearsals |
-| Follow public-release preparation | [Publication verification record](PUBLIC_READINESS_CHECKLIST.md) | Completed checks, scope limits and outstanding work |
+| Review publication and maintenance status | [Publication verification record](PUBLIC_READINESS_CHECKLIST.md) | Public visibility, completed checks, scope limits and maintenance findings |
 
 ## Historical documents
 

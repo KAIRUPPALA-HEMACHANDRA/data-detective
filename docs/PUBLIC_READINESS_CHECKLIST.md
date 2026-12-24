@@ -1,69 +1,52 @@
-# Public repository readiness — verification record
+# Publication verification record
 
 **Project:** Data Detective v1.0.0  
-**Status:** PREPARATION — repository remains private until explicit owner approval  
-**Reviewed:** 2026-12-23  
-**Baseline:** main commit `56b7a34b6f55297a07bb4819c00cf9f04620d578`
+**Status:** Public source repository — visibility confirmed on 24 December 2026  
+**Release baseline:** `56b7a34b6f55297a07bb4819c00cf9f04620d578`
 
-This is a source-evidence record, **not** a claim of complete security certification.
+The owner changed the repository to Public, and GitHub subsequently reported `visibility: public`. The visibility change is complete. Further dependency and container maintenance is separate work; the checks below are not a security certification.
 
-## Checks completed through the connected GitHub repository
+## Credential checks completed
 
-- [x] Confirmed repository remains private. At this continuation, two branches exist: `main` and `docs/public-readiness-20261223`. The prior main-line review covered four commits.
-- [x] Enumerated all four main-branch tree snapshots, checking for tracked `.env`, `.duckdb`, `.parquet`, private-key and local dataset paths. No matches for those filenames were found.
-- [x] Scanned **72 unique nonempty Git blobs** across all four commits for selected high-signal patterns: GitHub tokens, Telegram bot tokens, known cloud keys, PEM private keys, authenticated database URLs, hard-coded secret assignments. **No matches** were found. This is pattern-based screening and does not detect all possible secrets or personal information.
-- [x] Read and screened **14 available GitHub Actions job logs** across nine workflow runs for selected token/key signatures. **No matches** were found.
-- [x] Inspected the patches and discussions for merged PR #1 and PR #2 for selected credentials patterns. No matches found.
-- [x] Checked the current README; corrected its outdated release-candidate wording on this **review branch only**.
-
-## Before switching GitHub visibility to Public
-
-- [ ] **Local independent scan:** on a trusted laptop, run a dedicated secrets scanner over all refs and relevant untracked files, review findings, rotate exposed credentials if any. Never paste token values into chat or public issues.
-- [ ] **Manual privacy review:** inspect historic commit messages, author email settings, PR descriptions and Actions output for personally identifying or operational material not covered by regex checks.
-- [ ] **Dependency and container security:** run `pip-audit` and a container vulnerability scanner (such as Trivy or Grype). Record findings and decisions; do not claim clean security merely because CI tests pass.
-- [ ] **License decision:** the project currently has no LICENSE. Owner must choose whether to provide reuse rights and confirm third-party terms. Publishing without a LICENSE is allowed but doesn't grant general reuse permission.
-- [ ] **Provider/model compliance:** review current Open-Meteo free API use, attribution, and the Qwen model license independently of the Ollama runtime.
-- [x] **Public documentation selection:** added [the documentation guide](README.md), selecting the checked-in README and operations runbook as visitor entry points and labelling milestone/release checklists as historical. The separate Phase 1–4 document bundles have not been cleared for bulk publication.
-- [ ] **Review anonymous access risk:** current Compose monitoring ports bind to loopback, but anyone cloning the repository is responsible for secure deployment. Do not expose default Grafana, Prometheus or Alertmanager directly to the Internet.
-- [ ] **PR review:** inspect this branch's README diff and ensure CI is green.
-- [ ] **Owner approval:** expressly authorize changing repository visibility; the visibility step is irreversible in the practical sense that copies, forks and indexes may persist.
-- [ ] **After publication:** test repository access in a signed-out browser, pin repository to GitHub profile; decide **separately** whether the GHCR container package should be public.
-
-## Continuation verification — 23 December 2026
-
-- Re-read all **14 available non-skipped job logs** from **nine runs**. The selected GitHub, Telegram, AWS, OpenAI-token and private-key patterns had zero matches. This is a limited signature check, not an independent all-ref scan.
-- The release-tag test job reports **83 passed, 1 warning**. The historical failed run reports 8 failed / 63 passed; later runs passed. Both merged PRs have no discussion/review comments in the returned timeline.
-- The release has no uploaded binary assets. **Five retained Docker build-record artifacts** were enumerated; their bytes have **not** been inspected. A download reference was obtained for one artifact, but local retrieval failed. Artifact metadata alone is insufficient to clear artifact contents.
-- Local repository cloning failed certificate validation, including with the system CA bundle. Certificate verification was kept enabled. No local all-ref scan, dependency vulnerability audit, or container scan was completed in this continuation.
-- README quick-start changes preserve existing process environment values, use a new demo directory, disable model/metric calls for the offline demo, and avoid overwriting an existing `.env`.
-
-## Safe local PowerShell commands — diagnostics only
-
-Run inside the project repository. These commands do not push, rewrite history or alter the operational database:
-
-```powershell
-# Open PowerShell in your own repository folder first.
-git status --short
-git branch --all
-git log --all --oneline --decorate
-git ls-files | Select-String -Pattern '(^|/)(\.env$|data/.+|.*\.duckdb$|.*\.parquet$|.*\.pem$)'
-.\.venv\Scripts\python.exe -m pip check
-```
-
-Be aware that a full `docker compose config` without `--quiet` can reveal environment secrets. Don't paste raw environment files, local Git remote credential URLs, or secret scan findings containing token values into a public discussion.
-
-## Sign-off
-
-| Gate | Evidence | State |
+| Check | Evidence and scope | Result |
 | --- | --- | --- |
-| Main-history filename and high-signal content scan | Connected GitHub review, 2026-12-23 | Screened; limited to main lineage |
-| Existing Actions logs | 14 job logs, 2026-12-23 | Screened; no selected patterns matched |
-| PR #1/#2 patch and comment scan | Connected GitHub review, 2026-12-23 | Screened |
-| Docker build-record artifact contents | Five retained artifacts; download inspection incomplete | Pending |
-| Full all-ref credential scan | Local independent tool | Pending |
-| Dependency CVEs | Independent audit | Pending |
-| Container CVEs | Independent scan | Pending |
-| Project license | Owner choice | Deferred |
-| Visibility switch | Owner confirmation | Not authorized |
+| Main-line source review | Four historical main-branch snapshots; 72 unique nonempty blobs screened for selected credential signatures | No selected signatures matched |
+| Existing Actions logs | 14 non-skipped job logs across nine runs, reviewed on 23 December 2026 | No selected token/key signatures matched |
+| Merged PR history | PR #1/#2 patches and returned discussion timelines | No selected credential signatures matched |
+| Independent Git-history scan | Owner-supplied terminal output: Gitleaks 8.30.1, after fetching remote heads, tags and PR heads; full local clone; 10 commits scanned | No leaks found; exit code 0 |
 
-**No visibility change is made by this record.**
+The independent scan ran with the repository mounted read-only, scanner networking disabled, and secret redaction enabled. Its scanner image ID was:
+
+`sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f`
+
+These results describe the commits and logs available at the time of each check. They do not cover ignored local files, all possible credentials, every form of personal information, or later changes.
+
+## Dependency audit findings
+
+The owner ran pip-audit 2.10.1 against the project's existing Windows Python environment using a separate audit-tool environment. It returned exit code 1 and reported **49 advisory entries across four packages**:
+
+| Package | Installed version | Project role |
+| --- | --- | --- |
+| filelock | 3.20.0 | Runtime file locking |
+| pyarrow | 20.0.0 | Runtime Arrow/Parquet processing |
+| pytest | 8.4.2 | Development and CI tests |
+| pip | 24.2 | Package installation tooling |
+
+The displayed output contains repeated advisory IDs; 49 entries must not be described as 49 distinct, confirmed exploitable vulnerabilities. Full applicability review and remediation remain open. No dependency upgrades or application-code changes were made during publication preparation.
+
+The Git secret scan and the package vulnerability audit answer different questions. Passing the former does not clear the latter.
+
+## Other review limits
+
+- Five retained Docker build-record artifacts were enumerated, but their contents were not inspected.
+- Container vulnerability scanning has not been completed in this publication workflow.
+- Complete manual review of personal information in historical metadata has not been recorded.
+- The project has no project-wide LICENSE at this review point. Provider/model terms and any future reuse license need separate consideration.
+- GitHub repository visibility and GHCR package visibility are separate. Public source access does not establish anonymous image-pull access.
+- Separately saved handover/documentation bundles have not been cleared for bulk publication. See the [documentation guide](README.md) for the selected visitor-facing material.
+
+## Documentation scope
+
+The documentation update describes the released project, adds an isolated Windows offline demo, preserves existing environment settings and `.env` files, and labels historical milestone instructions. It does not modify pipeline source, dependency pins, Docker configuration, operational databases, or credentials.
+
+Local audit reports, raw operational data and backup archives remain outside this documentation set.
