@@ -1,147 +1,182 @@
-# Data Detective — Autonomous Weather Data Pipeline
+# Data Detective — AI-Assisted Self-Healing Data Pipeline
 
-![Python](https://img.shields.io/badge/Python-3.12-3776AB) ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED) ![CI](https://img.shields.io/badge/CI-GitHub%20Actions-2088FF) ![Status](https://img.shields.io/badge/Status-v1%20release%20candidate-orange)
+[![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB)](https://www.python.org/) [![Docker Compose](https://img.shields.io/badge/Docker-Compose-2496ED)](https://docs.docker.com/compose/) [![Release](https://img.shields.io/badge/Release-v1.0.0-2ea44f)](https://github.com/KAIRUPPALA-HEMACHANDRA/data-detective/releases/tag/v1.0.0) [![GitHub Actions](https://github.com/KAIRUPPALA-HEMACHANDRA/data-detective/actions/workflows/ci-cd.yml/badge.svg?branch=main)](https://github.com/KAIRUPPALA-HEMACHANDRA/data-detective/actions/workflows/ci-cd.yml)
 
-**Data Detective** is a self-healing, independently validated weather-data engineering pipeline built with Python, DuckDB, Parquet, Docker, a local Ollama LLM, Prometheus, Grafana, Alertmanager and Telegram.
+**Data Detective** is a local-first data engineering system that detects unexpected changes in incoming weather-data schemas, proposes bounded AI-assisted repairs, independently validates them, and quarantines unsafe records instead of silently corrupting the analytical database.
 
-The project is being developed milestone by milestone using a **zero-paid-services** constraint. It is still a work in progress; this repository is not production-ready.
+It combines **Python, Open-Meteo, Apache Arrow, Parquet, DuckDB, Ollama, Docker Compose, Prometheus, Grafana, Alertmanager, Telegram, and GitHub Actions**.
+
+**Release:** [v1.0.0](https://github.com/KAIRUPPALA-HEMACHANDRA/data-detective/releases/tag/v1.0.0) (17 December 2026, IST). The seven planned v1 milestones are complete. This is a verified, **single-host, production-style learning/portfolio project**, not a hosted service, high-availability deployment, or SLA-backed production platform.
+
+## Why build it?
+
+External APIs can change without warning. A renamed field, unexpected type, or incorrect unit may break an ETL job—or worse, introduce inaccurate data. Data Detective makes changes observable and routes uncertain cases through a limited, reviewable repair process.
+
+The weather feed is a concrete example; the architectural focus is **data quality, constrained AI, idempotency, recovery, and operational reliability**.
 
 ## Architecture
 
-```text
-Open-Meteo API / offline fixture
-          |
-          v
-    Bronze: raw JSON
-          |
-          v
-   Schema drift detector
-          |
-          +--> blocking drift --> deterministic validator
-          |                            |
-          |                            +--> approved fingerprint mapping (reviewed PR)
-          |                            |
-          |                            +--> local Ollama proposal (bounded operations)
-          |                            |
-          |                            +--> independent validation + audit
-          |                            |
-          |                            +--> quarantine and fail closed on unsafe data
-          v
-    Silver: Parquet
-          |
-          v
-    Gold: DuckDB upsert
-          |
-          +--> Pushgateway --> Prometheus --> Grafana
-                                  |
-                                  +--> Alertmanager --> notifier --> Telegram
-
-Supercronic + file locking + catch-up: scheduled, single-writer ingestion
-GitHub Actions: offline Python tests and reviewed repair rules; GHCR image after CI
+```mermaid
+flowchart TD
+    A[Open-Meteo API or offline fixture] --> B[Bronze: original JSON]
+    B --> C{Schema drift?}
+    C -->|No blocking drift| F[Typed transformation and validation]
+    C -->|Blocking drift| D[Repair selection]
+    D --> E[Exact approved mapping / deterministic rules / optional Ollama proposal]
+    E --> G{Independent validation passes?}
+    G -->|Yes| F
+    G -->|No| Q[Quarantine + failed-run audit]
+    F --> H[Silver: compressed Parquet]
+    H --> I[Gold: DuckDB upsert + audit tables]
+    I --> J[Pushgateway]
+    J --> K[Prometheus]
+    K --> L[Grafana]
+    K --> M[Alertmanager]
+    M --> N[Telegram notifier]
+    S[Supercronic + catch-up + file lock] -.-> A
+    CI[GitHub Actions + tests + GHCR] -.-> S
 ```
 
-## Milestone status
+The AI does **not** execute generated source code. Proposals are constrained JSON operations (field mappings, numeric casts, and supported unit conversion), subject to independent contract and historical-overlap checks. A reusable reviewed mapping is tied to the exact source schema fingerprint.
 
-| Milestone | Verified so far |
+## What is included?
+
+| Capability | v1 implementation |
 | --- | --- |
-| M1 — ETL and layered storage | Passed locally: bronze/silver/gold, idempotency |
-| M2 — Drift and quarantine | Passed locally: schema contract and audit |
-| M3 — Local AI-healing | Passed locally with real Ollama Qwen 2.5 Coder 3B |
-| M4 — Scheduling and catch-up | Passed: Docker, clock/catch-up, restart, cron-triggered run |
-| M5 — Observability and Telegram | Passed: Grafana populated, alerts firing/resolved, messages delivered |
-| M6 — CI/CD, GHCR, reviewed AI repair PRs | Verified: GitHub CI, GHCR publishing, reviewed AI repair PR and approved mapping reuse |
-| M7 — Final integrated release | Local integration verified; final Linux CI and release publication pending |
+| Ingestion | HTTPX/Open-Meteo and deterministic offline fixtures; bounded retries |
+| Data engineering | Raw Bronze JSON, typed Silver Parquet (Zstandard), analytical Gold DuckDB |
+| Quality controls | Schema fingerprints, drift classification, numeric range checks, quarantine |
+| AI-assisted repair | Reviewed fingerprint mapping → deterministic rules → optional local Ollama proposal |
+| Audit and repeatability | Run identifiers, drift/repair history, transactional Gold upserts |
+| Automation | Supercronic schedule, last-success watermark, 92-day catch-up bound, file locking |
+| Monitoring | Pushgateway, 17 Prometheus metrics, Grafana panels, seven alert rules, Telegram relay |
+| Release engineering | Pytest, GitHub Actions, reviewed repair PRs, GHCR image publication |
+| Recovery | Integrity-verified ZIP snapshots, isolated restore, release preflight and chaos rehearsals |
 
-## Requirements
+### Verified v1.0.0 evidence
 
-- Python 3.12 for local development.
-- Docker Desktop with Linux containers (on Windows, WSL2 recommended).
-- Ollama accessible locally for the optional real-model healing path; CI uses fake/offline models.
-- Git and [GitHub CLI](https://cli.github.com/) for draft PR submission. GHCR publication uses GitHub Actions' built-in token.
-- No secrets in GitHub, source files, test fixtures, or issue descriptions.
+| Check | Recorded result |
+| --- | --- |
+| Linux CI regression tests | **83 passed** |
+| Windows tests | **82 passed, 1 skipped** (symlink privilege requirement) |
+| Isolated chaos scenarios | **6 passed** |
+| Live release preflight | **15 checks passed** |
+| Historical catch-up example | 504 records processed; Gold grew from 144 to 576 unique keys |
+| Backup and recovery | Real core-data snapshot verified and restored to a separate directory |
+| Alerts | Telegram FIRING and RESOLVED notifications delivered |
+| Reviewed repair reuse | A merged, fingerprint-scoped repair was reused and validated |
 
-## Start and test locally
+These are **historical release-verification results**, not live service-health readings or continuous performance guarantees. See the [release](https://github.com/KAIRUPPALA-HEMACHANDRA/data-detective/releases/tag/v1.0.0) and [workflow history](https://github.com/KAIRUPPALA-HEMACHANDRA/data-detective/actions) for traceability.
+
+## Quick start — safe, offline, Windows PowerShell
+
+**Requirements:** Git, Python 3.12, and internet access for installing Python dependencies. You do **not** need Docker, Ollama, an API key, or Telegram to run the offline fixture.
 
 ```powershell
+git clone https://github.com/KAIRUPPALA-HEMACHANDRA/data-detective.git
+Set-Location .\data-detective
+
 py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
 .\.venv\Scripts\python.exe -m pytest -q
 .\.venv\Scripts\python.exe -m scripts.validate_approved_repairs
 ```
 
-Run one isolated offline ETL without impacting any existing DB:
+Run an **isolated fixture ingestion**, without touching any existing operational database. Paste the entire block together:
 
 ```powershell
-$env:DATA_DETECTIVE_DATA_DIR = 'data/m6-local-demo'
-.\.venv\Scripts\python.exe -m pipeline.run --fixture tests/fixtures/normal.json
-.\.venv\Scripts\python.exe -m pipeline.inspect
-Remove-Item Env:\DATA_DETECTIVE_DATA_DIR
+& {
+    $demoSettings = @{
+        DATA_DETECTIVE_DATA_DIR = "data/public-demo-$([guid]::NewGuid().ToString('N'))"
+        DD_HEALING = "off"
+        DD_AI_PROVIDER = "off"
+        DD_PUSHGATEWAY_URL = ""
+    }
+    $previousSettings = @{}
+    foreach ($name in $demoSettings.Keys) {
+        $previousSettings[$name] = [Environment]::GetEnvironmentVariable($name, "Process")
+    }
+    try {
+        foreach ($name in $demoSettings.Keys) {
+            [Environment]::SetEnvironmentVariable($name, $demoSettings[$name], "Process")
+        }
+        .\.venv\Scripts\python.exe -m pipeline.run --fixture tests/fixtures/normal.json
+        if ($LASTEXITCODE -ne 0) { throw "Offline ingestion failed." }
+        .\.venv\Scripts\python.exe -m pipeline.inspect
+        if ($LASTEXITCODE -ne 0) { throw "Database inspection failed." }
+    }
+    finally {
+        foreach ($name in $previousSettings.Keys) {
+            [Environment]::SetEnvironmentVariable($name, $previousSettings[$name], "Process")
+        }
+    }
+}
 ```
 
-For Docker, build the image only until you've verified existing database locks and service configuration:
+Expected: a successful JSON result with a run ID, processed row count, and raw/Parquet/database paths. Each execution of this block creates a new demo directory and restores the previous environment settings afterward. To explore Gold idempotency, run the ingestion command twice inside the same `try` block; per-run Bronze/Silver files and audit rows will still accumulate.
+
+### Optional: Docker monitoring
+
+For local Docker monitoring, install Docker Desktop (WSL 2 recommended on Windows) and review the [operations runbook](docs/OPERATIONS_RUNBOOK.md). Create **.env locally** from **.env.m5.example**; configure a strong Grafana password and optional Telegram details. Never commit or share your real .env.
 
 ```powershell
-docker compose config --quiet
-docker compose build etl
-docker compose run --rm --no-deps --entrypoint python etl -m scripts.validate_approved_repairs
-```
-
-> Do not run a default `docker compose up -d` as an exploratory command: it can start the ETL against your main `data/` directory. Prefer explicit services and isolated test data.
-
-## Monitoring
-
-Copy `.env.m5.example` to `.env` and fill secrets **only locally**. To start only monitoring services:
-
-```powershell
+if (-not (Test-Path .env)) {
+    Copy-Item .env.m5.example .env
+}
+# Edit .env locally; set GF_ADMIN_PASSWORD before starting Grafana.
+docker compose --profile monitoring config --quiet
 docker compose --profile monitoring up -d pushgateway prometheus notifier alertmanager grafana
 ```
 
-| Service | Local URL |
+Local interfaces (bound to 127.0.0.1 in the supplied Compose file):
+
+| Interface | URL |
 | --- | --- |
 | Grafana | http://localhost:3000 |
 | Prometheus | http://localhost:9090 |
 | Pushgateway | http://localhost:9091 |
 | Alertmanager | http://localhost:9093 |
 
-`GF_ADMIN_PASSWORD` in `.env` is for initial Grafana setup; change the password using the existing Grafana account UI after initialization. Bot credentials stay inside `.env` and are loaded only by the notifier.
+**Avoid exploratory default Docker Compose startup:** the ETL service can run against the main mounted data directory. The scheduler also attempts ingestion at startup. Use explicitly selected services and isolated data for demonstrations.
 
-## CI/CD and reviewed repairs
+Ollama inference is optional. The verified local model was **qwen2.5-coder:3b**; CI runs offline using test doubles, not the user's local LLM.
 
-See **[MILESTONE6.md](MILESTONE6.md)** for GitHub repository setup, workflow permissions, GHCR publication and the local `gh`-based draft PR creation procedure. A validated AI repair is exported to a bounded JSON patch tied to one schema fingerprint; **merging a human-reviewed PR** is required before a reusable mapping is deployed. All future applications of that mapping remain subject to independent runtime validation and historical overlap.
+## Documentation
 
-## Local data and security
+Start with the [documentation guide](docs/README.md) for architecture, setup, operations, release evidence, and the distinction between current guidance and historical milestone notes.
 
-- `data/` contains raw data, DuckDB, locks, quarantine and snapshots. Its contents must never be committed.
-- `.env` contains credentials for Grafana and Telegram and must never be committed.
-- No generated Python code from an LLM is executed. Invalid or uncertain repairs fail closed and can quarantine their raw inputs.
-- GitHub-hosted CI does not depend on a personal GPU, local DuckDB, Open-Meteo access, or Telegram credentials.
-- Open-Meteo forecast data is used for personal/non-commercial learning; follow the provider's applicable terms and attribution requirements.
+## Repository map
 
-## Limitations and roadmap
+- **pipeline/** — configuration, extraction, drift detection, transform, DuckDB load, scheduler and quarantine.
+- **healer/** and **repairs/approved/** — constrained AI repair, independent validation, reviewed rules.
+- **observability/** and **notify/** — metric export and Telegram relay.
+- **ops/** — scheduling, Prometheus, Grafana, Alertmanager, and backup/restore.
+- **scripts/** — chaos validation, repair proposal review, alert smoke tests, release preflight.
+- **tests/** — offline regression and failure tests.
+- **docs/** — checked-in operations runbook and release checklist.
+- **MILESTONE3.md–MILESTONE7.md** — historical implementation notes; some contain pre-release instructions and should not be interpreted as current release status.
 
-On a laptop, scheduled jobs run only while Docker Desktop and the laptop are running. Local recovery, verified backup and restore, chaos rehearsals and hardened Docker operation have been demonstrated. Final release publication remains subject to CI and release acceptance checks. The broader project scope has not been reduced.
+## Release and review
 
+- [GitHub Release v1.0.0](https://github.com/KAIRUPPALA-HEMACHANDRA/data-detective/releases/tag/v1.0.0)
+- [PR #1: reviewed AI mapping](https://github.com/KAIRUPPALA-HEMACHANDRA/data-detective/pull/1)
+- [PR #2: final integration and release readiness](https://github.com/KAIRUPPALA-HEMACHANDRA/data-detective/pull/2)
+- [GitHub Actions results](https://github.com/KAIRUPPALA-HEMACHANDRA/data-detective/actions)
 
-## Reliability and operational documentation
+Container image reference: **ghcr.io/kairuppala-hemachandra/data-detective:v1.0.0**. The GHCR package was private at release verification; anonymous image pulls are not guaranteed.
 
-- [Milestone 7 implementation](MILESTONE7.md)
-- [Operations and incident response runbook](docs/OPERATIONS_RUNBOOK.md)
-- [v1.0.0 release checklist](docs/V1_RELEASE_CHECKLIST.md)
+## Important limits and responsible use
 
-### Verified integration results
+- This system runs on a **single host**; schedules do not run while the host or Docker Desktop is off.
+- The scheduler enforces a **92-day catch-up cap** in code; older gaps need an explicit backfill strategy.
+- Local snapshots use integrity checks but are **not encrypted or off-site backups**. Docker monitoring named volumes are not included.
+- AI repairs are **bounded and conservative**, not guaranteed to fix any schema. Draft repair PR submission and merging require explicit human action.
+- The default Open-Meteo free offering and the selected AI model may restrict commercial use. Review current provider and model terms before redistribution or commercial deployment.
+- The repository does not yet carry a project-wide **LICENSE**. Public visibility is not a grant of permission to reuse, modify, or redistribute the source.
+- Do not publish credentials, chat IDs, raw private operational files, Grafana sessions, local databases, or unreviewed screenshots.
 
-- Windows regression suite: 82 passed, 1 privilege-dependent symlink test skipped.
-- Six isolated chaos engineering scenarios passed.
-- Operational data backup and restoration verified.
-- Live release preflight: 15 checks passed.
-- Live API catch-up: 504 rows processed, increasing unique Gold records from 144 to 576.
-- Hardened Docker deployment and scheduler startup verified.
-- Telegram failure and recovery notifications delivered.
-- Human-reviewed AI repair mapping successfully reused at runtime.
+## Project status
 
-### Operational limitations
+**v1.0.0 is released, and the source repository is public.** The [publication verification record](docs/PUBLIC_READINESS_CHECKLIST.md) records the completed credential checks and unresolved dependency findings. Further security maintenance is separate from the completed v1 engineering scope.
 
-This is a local, single-host, production-style engineering project, not a
-high-availability cloud deployment. Scheduling requires a running host and
-Docker Desktop. AI repair PR submission requires explicit operator action.
-Local backup archives are integrity-verified but not encrypted.
+Maintained by [KAIRUPPALA-HEMACHANDRA](https://github.com/KAIRUPPALA-HEMACHANDRA).
