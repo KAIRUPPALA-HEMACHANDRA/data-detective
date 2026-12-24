@@ -36,9 +36,8 @@ def fetch_weather(settings: Settings, client: httpx.Client | None = None, *, pas
         for attempt in range(3):
             try:
                 response = client.get(settings.endpoint, params=params)
-                # Retry only transient statuses.
-                if response.status_code == 429 or response.status_code >= 500:
-                    response.raise_for_status()
+                # Retryable statuses are handled in the except below;
+                # raise once for any non-2xx status.
                 response.raise_for_status()
                 return response.content
             except (httpx.TransportError, httpx.HTTPStatusError) as exc:
@@ -51,7 +50,6 @@ def fetch_weather(settings: Settings, client: httpx.Client | None = None, *, pas
     finally:
         if owns_client:
             client.close()
-    raise RuntimeError("Weather API retry attempts exhausted")
 
 
 def preserve_raw(settings: Settings, run_id: str, body: bytes) -> Path:
