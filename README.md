@@ -154,8 +154,7 @@ Start with the [documentation guide](docs/README.md) for architecture, setup, op
 - **scripts/** — chaos validation, repair proposal review, alert smoke tests, release preflight.
 - **tests/** — offline regression and failure tests.
 - **docs/** — checked-in operations runbook and release checklist.
-- **MILESTONE3.md–MILESTONE7.md** — historical implementation notes; some contain pre-release instructions and should not be interpreted as current release status.
-
+- **docs/historical/** — archived milestone notes (MILESTONE3–MILESTONE7) and the M3/M5 fix READMEs; historical implementation background that should not be interpreted as current release status.
 ## Release and review
 
 - [GitHub Release v1.0.0](https://github.com/KAIRUPPALA-HEMACHANDRA/data-detective/releases/tag/v1.0.0)
@@ -163,7 +162,7 @@ Start with the [documentation guide](docs/README.md) for architecture, setup, op
 - [PR #2: final integration and release readiness](https://github.com/KAIRUPPALA-HEMACHANDRA/data-detective/pull/2)
 - [GitHub Actions results](https://github.com/KAIRUPPALA-HEMACHANDRA/data-detective/actions)
 
-Container image reference: **ghcr.io/kairuppala-hemachandra/data-detective:v1.0.0**. The GHCR package was private at release verification; anonymous image pulls are not guaranteed.
+Container image reference: **ghcr.io/kairuppala-hemachandra/data-detective:v1.0.0**. The GHCR package is public; anonymous pulls work with `docker pull ghcr.io/kairuppala-hemachandra/data-detective:v1.0.0`.
 
 ## Important limits and responsible use
 
@@ -172,11 +171,11 @@ Container image reference: **ghcr.io/kairuppala-hemachandra/data-detective:v1.0.
 - Local snapshots use integrity checks but are **not encrypted or off-site backups**. Docker monitoring named volumes are not included.
 - AI repairs are **bounded and conservative**, not guaranteed to fix any schema. Draft repair PR submission and merging require explicit human action.
 - The default Open-Meteo free offering and the selected AI model may restrict commercial use. Review current provider and model terms before redistribution or commercial deployment.
-- The repository does not yet carry a project-wide **LICENSE**. Public visibility is not a grant of permission to reuse, modify, or redistribute the source.
+- The repository is released under the **MIT License**; see [LICENSE](LICENSE). The default Open-Meteo offering and the selected AI model may still restrict commercial use — review current provider and model terms before redistribution or commercial deployment.
 - Do not publish credentials, chat IDs, raw private operational files, Grafana sessions, local databases, or unreviewed screenshots.
 
 ## Project status
 
-**v1.0.0 is released, and the source repository is public.** The [publication verification record](docs/PUBLIC_READINESS_CHECKLIST.md) records the completed credential checks and unresolved dependency findings. Further security maintenance is separate from the completed v1 engineering scope.
+**v1.0.0 is released, the source repository is public, and the GHCR image is public.** The [publication verification record](docs/PUBLIC_READINESS_CHECKLIST.md) records the completed credential checks and unresolved dependency findings. Further security maintenance is separate from the completed v1 engineering scope. The project is MIT-licensed; see [LICENSE](LICENSE) and [CHANGELOG.md](CHANGELOG.md).
 
 Maintained by [KAIRUPPALA-HEMACHANDRA](https://github.com/KAIRUPPALA-HEMACHANDRA).
