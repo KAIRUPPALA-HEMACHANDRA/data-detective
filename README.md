@@ -179,3 +179,29 @@ Container image reference: **ghcr.io/kairuppala-hemachandra/data-detective:v1.0.
 **v1.0.0 is released, the source repository is public, and the GHCR image is public.** The [publication verification record](docs/PUBLIC_READINESS_CHECKLIST.md) records the completed credential checks and unresolved dependency findings. Further security maintenance is separate from the completed v1 engineering scope. The project is MIT-licensed; see [LICENSE](LICENSE) and [CHANGELOG.md](CHANGELOG.md).
 
 Maintained by [KAIRUPPALA-HEMACHANDRA](https://github.com/KAIRUPPALA-HEMACHANDRA).
+
+
+## Demonstration and observability
+
+Data Detective is a Python weather-data ETL project that stores raw JSON in Bronze, transformed Parquet in Silver, and validated analytical records in DuckDB (Gold). Its data-quality controls detect blocking schema drift, quarantine rejected input, and allow constrained, independently validated repairs. The runtime includes Docker-based scheduling and a Prometheus/Pushgateway/Grafana monitoring stack.
+
+### Operational monitoring
+
+The screenshots below show a locally running instance. Values are **point-in-time measurements**, not guaranteed performance or availability statistics.
+
+![Data Detective Grafana overview](docs/assets/grafana-overview.png)
+
+![Schema drift, quarantine and monitoring health panels](docs/assets/grafana-reliability.png)
+
+![Prometheus target health](docs/assets/prometheus-targets.png)
+
+### Reproducible validation (December 27, 2026)
+
+- Offline fixture ingestion: **24 rows processed**, **24 unique Gold rows**.
+- Replaying the same fixture: another **24 rows processed**, while Gold still held **24 unique rows** (idempotent load).
+- Missing required `hourly.temperature_2m`: **exit code 1**, failed run audited, rejected payload and reason preserved in quarantine; Gold still had **24 rows**.
+- Known field alias `temp_2m`: **24 rows processed**, `healed: true`, `healing_origin: rules`; one validated healing recorded.
+- AI proposal safety controls: **5 targeted regression tests passed** using simulated model responses (not a live LLM validation).
+- Prometheus: **2/2 configured scrape targets UP** at screenshot time.
+
+The reproducible fixture contains historical data for November 24, 2026; it is **not live weather data**. The Grafana screenshots are from the operational instance, not the isolated fixture database. See [Portfolio demo notes](docs/PORTFOLIO_DEMO.md) and [Architecture overview](docs/ARCHITECTURE_OVERVIEW.md).
