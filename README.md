@@ -205,4 +205,3 @@ The screenshots below show a locally running instance. Values are **point-in-tim
 - Prometheus: **2/2 configured scrape targets UP** at screenshot time.
 
 The reproducible fixture contains historical data for November 24, 2026; it is **not live weather data**. The Grafana screenshots are from the operational instance, not the isolated fixture database. See [Portfolio demo notes](docs/PORTFOLIO_DEMO.md) and [Architecture overview](docs/ARCHITECTURE_OVERVIEW.md).
-
