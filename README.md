@@ -176,7 +176,7 @@ Container image reference: **ghcr.io/kairuppala-hemachandra/data-detective:v1.0.
 
 ## Project status
 
-**v1.0.0 is released, the source repository is public, and the GHCR image is public.** The [publication verification record](docs/PUBLIC_READINESS_CHECKLIST.md) records the completed credential checks and unresolved dependency findings. Further security maintenance is separate from the completed v1 engineering scope. The project is MIT-licensed; see [LICENSE](LICENSE) and [CHANGELOG.md](CHANGELOG.md).
+**v1.0.0 is released, the source repository is public, and the GHCR image is public.** The [publication verification record](docs/PUBLIC_READINESS_CHECKLIST.md) describes a historical security review. Project dependency pins were subsequently updated in [PR #4](https://github.com/KAIRUPPALA-HEMACHANDRA/data-detective/pull/4), and a follow-up pip-audit against requirements-dev.txt reported no known vulnerabilities at the time of checking. Continued dependency and container security reviews remain future maintenance. The project is MIT-licensed; see [LICENSE](LICENSE) and [CHANGELOG.md](CHANGELOG.md).
 
 Maintained by [KAIRUPPALA-HEMACHANDRA](https://github.com/KAIRUPPALA-HEMACHANDRA).
 
